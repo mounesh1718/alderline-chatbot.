@@ -1,0 +1,12 @@
+# Python
+backend/.venv/
+backend/chroma_data/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
