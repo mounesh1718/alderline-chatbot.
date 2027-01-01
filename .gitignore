@@ -1,6 +1,8 @@
 # Python
 backend/.venv/
+backend/.venv-evaluation/
 backend/chroma_data/
+backend/demo_refunds.sqlite3
 __pycache__/
 *.pyc
 
@@ -10,3 +12,10 @@ __pycache__/
 # Node / Vite
 frontend/node_modules/
 frontend/dist/
+
+# Private ingestion sources, OCR artifacts, model cache and database state
+backend/data/
+backend/.pytest_cache/
+backend/scan-preview.png
+backend/evaluation/evaluation_dataset.jsonl
+*.pdf

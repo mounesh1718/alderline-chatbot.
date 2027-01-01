@@ -12,10 +12,11 @@ from google import genai
 from google.genai import errors, types
 
 BACKEND = Path(__file__).resolve().parent
+load_dotenv(BACKEND / ".env")
 INPUT = BACKEND / "chunks.json"
 STORAGE = BACKEND / "chroma_data"
 COLLECTION = "alderline-return-policy"
-EMBEDDING_MODEL = "gemini-embedding-2"
+EMBEDDING_MODEL = os.getenv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-2")
 REQUIRED = ("document_id", "source_file", "section", "page_start", "page_end")
 
 

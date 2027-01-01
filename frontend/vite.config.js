@@ -10,6 +10,7 @@ export default defineConfig({
     // talks to one origin, no CORS setup is needed in the backend.
     // 127.0.0.1 (not "localhost") avoids an IPv6 lookup issue on Windows.
     proxy: {
+      "/api": "http://127.0.0.1:8000",
       "/chat": "http://127.0.0.1:8000",
     },
   },

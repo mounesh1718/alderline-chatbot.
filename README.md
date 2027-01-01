@@ -1,13 +1,14 @@
 # Demo Chatbot
 
-A chatbot that answers questions about the Alderline return and privacy policy:
+A chatbot that answers questions using the Alderline Store Policy Handbook and Product Catalog and Care Guide. The current UI workflow is documented in [the query pipeline guide](backend/QUERY_PIPELINE.md).
 
 - **Frontend:** React + Vite + JavaScript + CSS (`frontend/`)
 - **Backend:** Python + FastAPI + Pydantic (`backend/`)
 - **Model:** Gemini (default `gemini-3.5-flash-lite`), called through the Google GenAI SDK
-- **Retrieval:** Gemini embeddings and the local Chroma policy collection
+- **Retrieval:** local BGE embeddings, Chroma cosine search, Elasticsearch BM25, reciprocal rank fusion and MiniLM cross-encoder reranking
+- **Compatibility tools:** the original `/chat` endpoint retains policy search, fictional SQLite refund lookup and public Google Search-grounded research
 
-## How a message travels (request flow)
+## Compatibility tool-demo request flow (`/chat`)
 
 ```
  Browser (React, http://localhost:5173)
@@ -20,8 +21,8 @@ A chatbot that answers questions about the Alderline return and privacy policy:
    ▼
  FastAPI (backend/main.py, port 8000)
    │  4. Pydantic checks the body. A blank message stops here (HTTP 422).
-   │  5. Embeds the question and retrieves three policy passages from Chroma.
-   │  6. Sends the question and passages to Gemini with a policy-only instruction.
+   │  5. Gemini selects policy search, demo refund lookup, or public research.
+   │  6. FastAPI validates and executes requested tools, then Gemini answers.
    ▼
  Gemini API
    │  7. Returns the model's answer.
@@ -35,7 +36,7 @@ Things to notice:
 
 - **Follow-up questions:** The backend uses recent conversation history as context; policy claims must still be supported by retrieved passages.
 - **Chat history lives only in React state.** Refreshing the page clears the conversation. The policy index persists locally in `backend/chroma_data/`.
-- **Sources come from Chroma metadata.** Citations identify the policy sections and pages used by the answer.
+- **Sources come from tool metadata.** Citations identify policy sections and pages or grounded public-web links.
 - **The API key stays on the server.** The browser never sees it. It only talks to `/chat`.
 - **Why the proxy?** The browser only talks to port 5173, so the backend doesn't need any CORS setup.
 
@@ -66,7 +67,13 @@ Copy-Item .env.example .env # Only if .env does not already exist
 notepad .env
 ```
 
-In Notepad, paste your Gemini key after `GEMINI_API_KEY=` and save. Keep `.env` private.
+In Notepad, paste your Gemini key after `GEMINI_API_KEY=` and save. Keep `.env` private. The main model uses `GEMINI_MODEL`; the independent search helper uses `GEMINI_SEARCH_MODEL`; indexing and retrieval share `GEMINI_EMBEDDING_MODEL`. Changing the embedding model requires a compatible index to be rebuilt.
+
+Initialize fictional refund records (safe to repeat; existing records are not overwritten):
+
+```powershell
+.\.venv\Scripts\python.exe refund_store.py
+```
 
 The existing `backend/chroma_data/` collection must be present before chatting. To rebuild a missing index from `chunks.json`, run `.\.venv\Scripts\python.exe index_chunks.py` in `backend`; this makes Gemini embedding requests.
 
@@ -102,6 +109,12 @@ npm run dev
 Open http://localhost:5173 in your browser.
 
 If you change `.env`, stop the backend with Ctrl+C and start it again.
+
+The `R102`, `R103`, and `R104` refund records are **demo data**, not real customer records. Public Google Search grounding may need separate quota or billing. The search helper receives a public query only and refuses queries that appear to contain customer details.
+
+The backend terminal shows request IDs, model and tool stages, source counts, and safe error types or HTTP codes. It does not log questions, API keys, refund IDs, or model responses. HTTP 429 from the search helper means Google rejected the request due to quota or rate limits; check your project in Google AI Studio.
+
+Run local mocked checks with `.\.venv\Scripts\python.exe -m unittest -v test_main` in `backend`, and `node test-sources.mjs` in `frontend`. To run live Gemini tool checks, use `.\.venv\Scripts\python.exe verify_live_tools.py` in `backend`; these requests can consume API quota. Add `--regression` to run only the policy regression questions.
 
 ## Testing
 
@@ -164,3 +177,6 @@ You can also try the API in your browser at http://127.0.0.1:8000/docs. FastAPI 
 ## Not included (on purpose)
 
 No document uploads, login, or admin panel. Replies support Markdown formatting, and cited policy sources can be expanded below each answer.
+## Online hybrid RAG workflow
+
+The React app now uses `/api/chat` with the BGE/Chroma + Elasticsearch workflow. See [the query pipeline guide](backend/QUERY_PIPELINE.md) for architecture, environment settings, service commands, actual verification artifacts and deployment limitations. The original `/chat` tool-demo endpoint remains available behind `ENABLE_LEGACY_CHAT` for compatibility.

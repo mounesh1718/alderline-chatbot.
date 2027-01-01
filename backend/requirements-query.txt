@@ -1,0 +1,6 @@
+-r requirements-ingestion.txt
+-r requirements.txt
+# LangChain core provides RunnableSequence/PromptTemplate without LangGraph.
+langchain-core>=1,<2
+redis>=5,<8
+tenacity>=9,<10

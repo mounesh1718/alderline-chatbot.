@@ -14,6 +14,12 @@ try {
   assert.match(html, /Standard return window/);
   assert.match(html, /Alderline_Store_Return_and_Privacy_Policy\.pdf/);
   assert.match(html, /Page 1/);
+  const web = renderToStaticMarkup(React.createElement(Sources, { sources: [{
+    id: "W1", kind: "web", title: "Python documentation", url: "https://www.python.org/",
+  }] }));
+  assert.match(web, /\[W1\]/);
+  assert.match(web, /href="https:\/\/www\.python\.org\/"/);
+  assert.match(web, /Python documentation/);
   assert.equal(renderToStaticMarkup(React.createElement(Sources, { sources: [] })), "");
   const answer = renderToStaticMarkup(React.createElement(Answer, { text: "**Conditions**\n\n* First item [S1]\n* Second item" }));
   assert.match(answer, /<strong>Conditions<\/strong>/);

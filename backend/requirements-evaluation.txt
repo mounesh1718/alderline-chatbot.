@@ -1,0 +1,5 @@
+# Install in a SEPARATE .venv-evaluation; never in the application environment.
+# This version supports the classic evaluation API without LangGraph.
+ragas==0.2.15
+langchain>=0.3,<0.4
+google-genai>=3,<4
